@@ -35,3 +35,15 @@ class MultiHeadAttention(nn.Module):
         out=torch.cat([h(x) for h in self.heads],dim=-1)
         out=self.dropout(self.proj(out))
         return out
+class FeedForward(nn.Module):
+    def --init--(selgf,n_embed,dropout):
+        super().__init__()
+        self.net=nn.Sequential(
+            nn.Linear(n_embed,4*n_embed),
+            nn.GELU(),
+            nn.Linear(4*n_embed,n_embed),
+            nn.Dropout(dropout),
+        )
+    def forward(self,x):
+        return self.net(x)
+            
