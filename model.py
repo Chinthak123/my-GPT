@@ -24,26 +24,37 @@ class Head(nn.Module):
         return out
 class MultiHeadAttention(nn.Module):
     """multiple heads of self attention running in parallel"""
-    def __init__(self,n_head,head_size,n_embed,block_size,dropout):
+    def __init__(self,n_head,head_size,n_embd,block_size,dropout):
         super().__init__() #register module
         self.heads=nn.ModuleList(
-            [Head(head_size,n_embed,block_size,dropout) for _ in range(n_head)]
+            [Head(head_size,n_embd,block_size,dropout) for _ in range(n_head)]
             0
-        self.proj=nn.Linear(head_size * n_head,n_embed)
+        self.proj=nn.Linear(head_size * n_head,n_embd)
         self.dropout=nn.Dropout(dropout)
     def forward(self,x):
         out=torch.cat([h(x) for h in self.heads],dim=-1)
         out=self.dropout(self.proj(out))
         return out
 class FeedForward(nn.Module):
-    def --init--(selgf,n_embed,dropout):
+    def __init__(self,n_embd,dropout):
         super().__init__()
         self.net=nn.Sequential(
-            nn.Linear(n_embed,4*n_embed),
+            nn.Linear(n_embd,4*n_embd),
             nn.GELU(),
-            nn.Linear(4*n_embed,n_embed),
+            nn.Linear(4*n_embd,n_embd),
             nn.Dropout(dropout),
         )
     def forward(self,x):
         return self.net(x)
-            
+class Block(nn.Module):
+    def __init__(self,n_embd,n_head,block_size,dropout):
+        super().__init__()
+        head_size=n_embd // n_head
+        self.sa=MultiHeadAttention(n_head,head_size,n_embed,block_size,dropout)
+        self.ffwd=FeedForward(n_embd,dropout)
+        self.ln1=nn.LayerNorm(n_embed)
+        self.ln2=nn.LayerNorm(n_embd)
+    def forward(self,x):
+        x=x+self.sa(self.ln1(x))
+        x=x+self.ffwd(self.ln2(x))
+        return x
