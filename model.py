@@ -58,3 +58,25 @@ class Block(nn.Module):
         x=x+self.sa(self.ln1(x))
         x=x+self.ffwd(self.ln2(x))
         return x
+class GPTLanguageModel(nn.Module):
+    def __init__(self,vocab_size,n_embed,block_size,n_head,n_layer,dropout,device):
+        super().__init__()
+        self.block_size=block_size
+        self.device=device
+        self.token_embedding_table=nn.Embedding(vocab_size,n_embd)
+        self.position_embedding_table=nn.Embedding(block_size,n_embd)
+        self.blocks=nn.Sequential(
+            *[Block(n_embd,n_head,block_size,dropout)for _ in range(n_layer)]
+
+        )
+        self.ln_f=nn.LayerNorm(n_embd)
+        self.lm_head=nn.Linear(n_embd,vocab_size)
+        self.apply(self.__init_weights)
+    def _init_weights(self,module):
+        if isinstance(module,nn.Linear):
+            torch.nn.init.normal_(module.weight,mean=0.0,std=0.02)
+            if module.bias is not None:
+                torch.nn.init.zeros_(module.bias)
+
+            elif isinstance(module,nn.Embedding):
+                torch.nn.init.normal_(module.weight,mean=0.0,std=0.2)
